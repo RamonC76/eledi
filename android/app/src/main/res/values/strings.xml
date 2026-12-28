@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Eledi</string>
+    <string name="abrir_en">Editar en Eledi</string>
+    <string name="compartir">Compartir con</string>
+    <string name="webview_titulo">Actualiza Android System WebView</string>
+    <string name="webview_texto">Eledi necesita una versión más reciente de este componente de Android. Actualízalo desde tu tienda de aplicaciones y vuelve a abrir Eledi.</string>
+    <string name="cerrar">Cerrar</string>
+    <string name="sin_archivo">No se pudo abrir ese archivo.</string>
+</resources>

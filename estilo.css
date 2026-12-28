@@ -3,11 +3,12 @@
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fuentes/inter_semibold.woff2) format('woff2')}
 @font-face{font-family:Sora;font-weight:600;font-display:swap;src:url(fuentes/sora_semibold.woff2) format('woff2')}
 @font-face{font-family:Sora;font-weight:700;font-display:swap;src:url(fuentes/sora_bold.woff2) format('woff2')}
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 /* Tokens de BRAND.md (CorMen Data) */
 --navy:#1e2a5e;--navy-deep:#10132e;--chip:#161f49;--teal:#00d9c0;--teal-bright:#3aeed4;--teal-on-light:#00a896;--coral:#ff6b4a;--coral-on-light:#e85c3a;--surface:#f4f6fb;--border:#e4e7f1;--border-strong:#d8dcea;--text2:#4a4f66;
---bg:light-dark(#fff,var(--navy-deep));--ink:light-dark(var(--navy-deep),#fff);--mut:light-dark(var(--text2),var(--border-strong));--line:light-dark(var(--border-strong),var(--navy));--st:light-dark(var(--border-strong),#090b1c);--f:light-dark(var(--surface),var(--chip));--act:light-dark(var(--teal-on-light),var(--teal));--on:light-dark(var(--navy),var(--teal));--onink:light-dark(#fff,var(--navy-deep));--warn:light-dark(var(--coral-on-light),var(--coral))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--bg:#fff;--ink:var(--navy-deep);--mut:var(--text2);--line:var(--border-strong);--st:var(--border-strong);--f:var(--surface);--act:var(--teal-on-light);--on:var(--navy);--onink:#fff;--warn:var(--coral-on-light)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:var(--navy-deep);--ink:#fff;--mut:var(--border-strong);--line:var(--navy);--st:#090b1c;--f:var(--chip);--act:var(--teal);--on:var(--teal);--onink:var(--navy-deep);--warn:var(--coral)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:var(--navy-deep);--ink:#fff;--mut:var(--border-strong);--line:var(--navy);--st:#090b1c;--f:var(--chip);--act:var(--teal);--on:var(--teal);--onink:var(--navy-deep);--warn:var(--coral)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
 header{background:linear-gradient(135deg,var(--navy),var(--navy-deep));color:#fff;display:flex;align-items:center;gap:8px 18px;padding:8px 16px;flex-wrap:wrap}

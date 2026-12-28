@@ -162,8 +162,8 @@ let result=null;
 $('exp').onclick=async()=>{if(V.rec)return stop();if(!window.MediaRecorder||!out.captureStream)return say('Este navegador no puede exportar video.');if(V.src==='video'&&!V.segs.length)return say('No queda ningún tramo.');stop();
   try{const st=out.captureStream(30);if(V.src==='video'){await audio();adest.stream.getAudioTracks().forEach(t=>st.addTrack(t));V.t=V.segs[0][0];await new Promise(r=>{vid.addEventListener('seeked',r,{once:true});vid.currentTime=V.t+.001;setTimeout(r,1500)})}else V.t=0;
   const mt=(V.src==='video'?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm']:['video/mp4;codecs=avc1.42E01F','video/webm;codecs=vp9','video/webm']).find(t=>MediaRecorder.isTypeSupported(t)),r=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:7e6}),bits=[];
-  r.ondataavailable=e=>e.data.size&&bits.push(e.data);r.onstop=()=>{$('exp').textContent='Exportar video';$('prog').hidden=true;result={blob:new Blob(bits,{type:mt.split(';')[0]}),ext:mt.includes('mp4')?'mp4':'webm'};if($('rv').src)URL.revokeObjectURL($('rv').src);$('rv').src=URL.createObjectURL(result.blob);$('res').hidden=false;$('res').scrollIntoView({block:'nearest'});say('Video listo. Revísalo y guárdalo.')};
-  r.start(500);V.rec=r;$('res').hidden=true;$('prog').hidden=false;$('exp').textContent='Terminar ahora';await play()}catch(e){V.rec=null;$('prog').hidden=true;$('exp').textContent='Exportar video';say('No se pudo exportar. '+(e.message||''))}};
+  r.ondataavailable=e=>e.data.size&&bits.push(e.data);r.onstop=()=>{NAT?.pantalla(false);$('exp').textContent='Exportar video';$('prog').hidden=true;result={blob:new Blob(bits,{type:mt.split(';')[0]}),ext:mt.includes('mp4')?'mp4':'webm'};if($('rv').src)URL.revokeObjectURL($('rv').src);$('rv').src=URL.createObjectURL(result.blob);$('res').hidden=false;$('res').scrollIntoView({block:'nearest'});say('Video listo. Revísalo y guárdalo.')};
+  r.start(500);V.rec=r;NAT?.pantalla(true);$('res').hidden=true;$('prog').hidden=false;$('exp').textContent='Terminar ahora';await play()}catch(e){V.rec=null;$('prog').hidden=true;$('exp').textContent='Exportar video';say('No se pudo exportar. '+(e.message||''))}};
 
 /* ---------- herramientas con gestos y lista de ediciones ---------- */
 $('tgrid').innerHTML=Object.entries(TOOLS).map(([k,t])=>`<button data-tool="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${t.ic}"/></svg>${t.n}</button>`).join('')+'<button data-go="Formato"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15"/></svg>Recortar, girar y texto</button>';
@@ -235,11 +235,20 @@ async function openFile(f){if(!f)return;if(f.type.startsWith('video/'))return ru
 $('open').onclick=()=>$('file').click();$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';openFile(f)};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();openFile(e.dataTransfer.files[0])});
 addEventListener('paste',e=>{const f=[...e.clipboardData.files][0];if(f)openFile(f)});
-let dl=null;async function save(name,blob){if(!dl&&window.claude)dl=await window.claude.use('downloads').catch(()=>null);
+// En la app de Android, guardar y compartir pasan por el puente nativo (MainActivity.kt)
+const NAT=window.ElediAndroid;
+async function saveNative(name,blob,share){say('Guardando',true);const id=NAT.iniciar(name,blob.type);if(!id)return say('No se pudo guardar. Revisa el espacio libre.');
+  try{for(let o=0;o<blob.size;o+=768e3){const b=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.slice(f.result.indexOf(',')+1));f.onerror=()=>no(f.error);f.readAsDataURL(blob.slice(o,o+768e3))});if(!NAT.parte(id,b))throw 0}
+    if(!NAT.terminar(id,!!share))throw 0;say(blob.type.startsWith('video')?'Guardado en la galería, en Movies/Eledi.':'Guardado en la galería, en Pictures/Eledi.')}catch{NAT.cancelar(id);say('No se pudo guardar. Revisa el espacio libre.')}}
+let dl=null;async function save(name,blob,share){if(NAT)return saveNative(name,blob,share);if(!dl&&window.claude)dl=await window.claude.use('downloads').catch(()=>null);
   if(dl){try{await dl.save({filename:name,data:blob});say('Archivo guardado.')}catch(e){say(e.code==='declined'?'No se guardó.':'No se pudo guardar aquí. Prueba en un navegador de escritorio.')}}
   else if(window.claude)say('La descarga no está disponible en esta vista.');
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}}
-$('save').onclick=()=>{if(mode==='video')return result?save('eledi-video.'+result.ext,result.blob):say('Primero pulsa Exportar video.');const c=mode==='foto'?compose():copy(out);c.toBlob(b=>save(mode==='foto'?'eledi-foto.png':'eledi-personaje.png',b),'image/png')};
+const saveNow=share=>{if(mode==='video')return result?save('eledi-video.'+result.ext,result.blob,share):say('Primero pulsa Exportar video.');const c=mode==='foto'?compose():copy(out);c.toBlob(b=>save(mode==='foto'?'eledi-foto.png':'eledi-personaje.png',b,share),'image/png')};
+$('save').onclick=()=>saveNow();$('share').hidden=!NAT;$('share').onclick=()=>saveNow(true);
+// Lo que Android llama desde fuera de la página
+window.eledi={atras(){if(busy)return true;if(T){closeTool();return true}if(mode!=='foto'){setMode('foto');render();return true}return false},
+  async recibir(n,t){const r=await fetch('/entrada/'+encodeURIComponent(n));openFile(new File([await r.blob()],n,{type:t}))}};
 $('rsave').onclick=()=>save('eledi-video.'+result.ext,result.blob);
 $('undo').onclick=()=>!busy&&go(-1);$('redo').onclick=()=>!busy&&go(1);
 addEventListener('keydown',e=>{if(/^(TEXTAREA|SELECT)$/.test(e.target.tagName)||(e.target.tagName==='INPUT'&&e.target.type!=='range'))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&mode==='foto'&&!busy){e.preventDefault();go(e.shiftKey?1:-1)}});
@@ -264,7 +273,7 @@ $('gen').onsubmit=e=>{e.preventDefault();const q=$('gq').value.trim();if(q)run('
   const s=t.match(/<svg[\s\S]*<\/svg>/i);if(!s)throw new Error('No llegó un dibujo completo. Prueba con una escena más sencilla.');const i=await svgImg(s[0]).catch(()=>{throw new Error('El dibujo llegó con errores. Inténtalo otra vez.')}),c=mk(1200,900);cx(c).drawImage(i,0,0,1200,900);setImage(c);return'Ilustración lista. Ya puedes editarla.'})};
 
 /* ---------- inicio ---------- */
-const h=window.claude?.hot,start=async d=>{if(d?.ch)Object.assign(CH,d.ch);if(d?.cues){cues=d.cues;drawCues()}chSync();await useCh();if(d?.adj){doc.adj={...ADJ0,...d.adj};sync();commit();render()}if(d?.q)$('q').value=d.q;if(d?.gq)$('gq').value=d.gq;setTool('add');setTab('Herramientas');say('Personaje de ejemplo. Pulsa Abrir para usar tu foto.')};
+const h=window.claude?.hot,start=async d=>{if(d?.ch)Object.assign(CH,d.ch);if(d?.cues){cues=d.cues;drawCues()}chSync();await useCh();if(d?.adj){doc.adj={...ADJ0,...d.adj};sync();commit();render()}if(d?.q)$('q').value=d.q;if(d?.gq)$('gq').value=d.gq;setTool('add');setTab('Herramientas');say('Personaje de ejemplo. Pulsa Abrir para usar tu foto.');const e=NAT?.listo();if(e){const[n,t]=JSON.parse(e);window.eledi.recibir(n,t)}};
 h?.snapshot?.(()=>({ch:CH,cues,adj:doc?.adj,q:$('q').value,gq:$('gq').value}));
 setMode('foto');h?.ready?h.ready(start):start(h?.data);
 }

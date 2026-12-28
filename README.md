@@ -22,6 +22,32 @@ Después abre http://localhost:8000.
 
 Las funciones "Pídelo con palabras" e "Ilustración desde texto" solo aparecen cuando la app se abre como artefacto en claude.ai.
 
+## App para Android
+
+El proyecto está en `android/`. Muestra esta misma app web, incluida dentro del APK, y funciona sin conexión: no pide permiso de internet. Requiere Android 10 o posterior.
+
+- Abre fotos y videos con el selector del sistema, y convierte las fotos HEIC.
+- Guarda en `Pictures/Eledi` y `Movies/Eledi`, y puede compartir el resultado.
+- Aparece en el menú Compartir de otras apps como "Editar en Eledi".
+
+Para compilar hacen falta JDK 17 o posterior y el SDK de Android 36:
+
+```
+cd android
+./gradlew assembleDebug
+```
+
+La versión final (`assembleRelease` y `bundleRelease`) se firma con los datos de `android/keystore.properties`, que nunca se sube al repositorio:
+
+```
+storeFile=/ruta/a/eledi.jks
+storePassword=...
+keyAlias=eledi
+keyPassword=...
+```
+
+Los archivos web se copian solos al compilar: basta con editar los de la raíz.
+
 ## Archivos
 
 | Archivo | Contenido |
@@ -32,6 +58,7 @@ Las funciones "Pídelo con palabras" e "Ilustración desde texto" solo aparecen 
 | `filtros.js` | Herramientas de revelado y estilos |
 | `dibujo.js` | Escenas y personaje en SVG |
 | `ia/` | MediaPipe Tasks Vision 0.10.21 y modelo `selfie_multiclass_256x256` |
+| `android/` | App para Android (Kotlin) |
 | `fuentes/`, `marca/` | Sora e Inter, e icono |
 
 ## Componentes de terceros

@@ -30,6 +30,11 @@ class Puente(
 
     @JavascriptInterface fun cancelar(id: Int) = archivos.cancelar(id)
 
+    /** Borra una zona con IA. La respuesta llega a eledi.borrado(id, base64), o null si no se pudo. */
+    @JavascriptInterface fun borrar(id: Int, base64: String) = actividad.borrar(id, base64)
+
+    @JavascriptInterface fun soltar() = actividad.soltarBorrador()
+
     /** Evita que la pantalla se apague mientras se exporta un video. */
     @JavascriptInterface fun pantalla(encendida: Boolean) { actividad.mantenerPantalla(encendida) }
 }

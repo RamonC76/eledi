@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
+import android.util.Base64
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.RenderProcessGoneDetail
@@ -32,12 +33,15 @@ import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 
 /** Muestra la app web incluida en los assets. No usa la red: todo se sirve desde el propio teléfono. */
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
     private lateinit var archivos: Archivos
+    private val borrador by lazy { Borrador(applicationContext) }
+    private val hiloIA = Executors.newSingleThreadExecutor()
     private var respuesta: ValueCallback<Array<Uri>>? = null
 
     /** Archivo recibido desde otra app, a la espera de que la página esté lista: [nombre, tipo]. */
@@ -106,8 +110,12 @@ class MainActivity : ComponentActivity() {
                 ): Boolean {
                     respuesta?.onReceiveValue(null)
                     respuesta = callback
-                    val conVideo = params.acceptTypes.any { it.contains("video") }
-                    selector.launch(PickVisualMediaRequest(if (conVideo) PickVisualMedia.ImageAndVideo else PickVisualMedia.ImageOnly))
+                    val tipos = params.acceptTypes.joinToString()
+                    selector.launch(PickVisualMediaRequest(when {
+                        "video" !in tipos -> PickVisualMedia.ImageOnly
+                        "image" !in tipos -> PickVisualMedia.VideoOnly
+                        else -> PickVisualMedia.ImageAndVideo
+                    }))
                     return true
                 }
             }
@@ -140,6 +148,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         if (::web.isInitialized) web.destroy()
+        soltarBorrador()
+        hiloIA.shutdown()
         super.onDestroy()
     }
 
@@ -169,6 +179,14 @@ class MainActivity : ComponentActivity() {
         paginaLista = true
         return pendiente.also { pendiente = null }
     }
+
+    fun borrar(id: Int, base64: String) = hiloIA.execute {
+        val r = borrador.borrar(Base64.decode(base64, Base64.DEFAULT))
+        val dato = r?.let { "'" + Base64.encodeToString(it, Base64.NO_WRAP) + "'" } ?: "null"
+        runOnUiThread { if (!isDestroyed) web.evaluateJavascript("eledi.borrado($id,$dato)", null) }
+    }
+
+    fun soltarBorrador() { if (!hiloIA.isShutdown) hiloIA.execute { borrador.soltar() } }
 
     fun mantenerPantalla(si: Boolean) = runOnUiThread {
         if (si) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

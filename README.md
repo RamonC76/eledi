@@ -28,6 +28,8 @@ El proyecto está en `android/`. Muestra esta misma app web, incluida dentro del
 
 - Abre fotos y videos con el selector del sistema, y convierte las fotos HEIC.
 - Guarda en `Pictures/Eledi` y `Movies/Eledi`, y puede compartir el resultado.
+- Empieza en una pantalla de inicio, sin imagen de ejemplo.
+- Incluye el Borrador mágico, que rellena con IA dentro del teléfono (`Borrador.kt`). Si falta memoria, usa el relleno básico.
 - Aparece en el menú Compartir de otras apps como "Editar en Eledi".
 
 Para compilar hacen falta JDK 17 o posterior y el SDK de Android 36:
@@ -65,3 +67,5 @@ Los archivos web se copian solos al compilar: basta con editar los de la raíz.
 
 - MediaPipe, de Google: licencia Apache 2.0.
 - Sora e Inter: SIL Open Font License 1.1.
+
+Licencias de los componentes incluidos: [TERCEROS.md](TERCEROS.md).

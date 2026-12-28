@@ -16,6 +16,7 @@ const TONES=[[1.05,1,.86,14,6,-4],[1,1.03,.94,2,10,14],[1.1,.96,.88,10,0,16],[.9
 const tone=(o,t,k)=>{for(let i=0;i<3;i++)o[i]+=((o[i]*t[i]+t[i+3])-o[i])*k};
 const F=(n,ic,ps,fn,x={})=>({n,ic,ps,fn,...x}),P=(k,l,d=0,a=-100,b=100)=>({k,l,d,a,b});
 const TOOLS={
+ magico:F('Borrador mágico','M7 20h13M4.5 15.5l9-9 5 5-8.5 8.5H8zM9 11l5 5M18 2v4M16 4h4',[],c=>c,{brush:1,heal:1}),
  ajustar:F('Ajustar','M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',[P('br','Brillo'),P('co','Contraste'),P('sa','Saturación'),P('am','Ambiente'),P('al','Altas luces'),P('so','Sombras'),P('ca','Calidez')],(c,p)=>{const[L,B]=soft(c,.03);return each(c,(o,n)=>{const b=B[n]/255,l=L[n];mul(o,2**(p.br/120));add(o,p.so*.9*(1-b)**2*(l/255+.25)+p.al*.8*b*b);contr(o,1+p.co/110);if(p.am){add(o,(l-B[n])*p.am/160+(.5-b)*p.am*.35);satu(o,1+p.am/300)}satu(o,1+p.sa/100);warm(o,p.ca*.35)})}),
  detalles:F('Detalles','M12 4L4 19h16zM12 4v15',[P('es','Estructura'),P('en','Enfoque',0,0)],(c,p)=>{const[L,B]=soft(c,.012),S=boxL(L,c.width,c.height,1);return each(c,(o,n)=>add(o,(L[n]-B[n])*p.es/70+(L[n]-S[n])*p.en/32))}),
  curvas:F('Curvas','M4 20C12 20 12 4 20 4M4 4v16h16',[],(c,p)=>{const a=curveLut(p.pts.rgb),q=['r','g','b'].map(k=>curveLut(p.pts[k]));return each(c,o=>{for(let k=0;k<3;k++)o[k]=q[k][a[Math.round(o[k])]]})},{init:()=>({pts:{rgb:[[0,0],[1,1]],r:[[0,0],[1,1]],g:[[0,0],[1,1]],b:[[0,0],[1,1]]}})}),

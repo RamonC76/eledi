@@ -28,7 +28,8 @@ El proyecto está en `android/`. Muestra esta misma app web, incluida dentro del
 
 - Abre fotos y videos con el selector del sistema, y convierte las fotos HEIC.
 - Guarda en `Pictures/Eledi` y `Movies/Eledi`, y puede compartir el resultado.
-- Empieza en una pantalla de inicio, sin imagen de ejemplo.
+- Empieza en una pantalla de inicio y agrupa las opciones en cinco categorías fijas: Ajustes, Filtros, Retocar, Zonas y Formato. No incluye el creador de personajes.
+- La foto queda siempre a la vista; las opciones no se desplazan en vertical en un teléfono en posición normal.
 - Incluye el Borrador mágico, que rellena con IA dentro del teléfono (`Borrador.kt`). Si falta memoria, usa el relleno básico.
 - Aparece en el menú Compartir de otras apps como "Editar en Eledi".
 

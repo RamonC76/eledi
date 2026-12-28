@@ -1,1 +1,40 @@
-# eledi
+# Eledi
+
+Eledi, de "El Editor": editor de fotos y video en español que funciona en el navegador. Producto de CorMen Data.
+
+## Qué hace
+
+- **Foto:** 24 herramientas de revelado con gestos, estilos, lista de ediciones, selección de persona, ropa, pelo y fondo, cambio de fondo, texto y restauración.
+- **Crear:** personajes ficticios e ilustraciones desde texto.
+- **Video:** anima fotos, corta tramos y silencios, añade filtros, efectos y subtítulos, y exporta.
+
+Las fotos y los videos se procesan en el navegador y no se envían a ningún servidor.
+
+## Cómo abrirla
+
+No necesita compilación, pero sí un servidor local, porque el navegador no carga los modelos desde `file://`:
+
+```
+python3 -m http.server 8000
+```
+
+Después abre http://localhost:8000.
+
+Las funciones "Pídelo con palabras" e "Ilustración desde texto" solo aparecen cuando la app se abre como artefacto en claude.ai.
+
+## Archivos
+
+| Archivo | Contenido |
+|---|---|
+| `index.html`, `estilo.css` | Interfaz y colores de marca |
+| `app.js` | Lógica de la app: foto, personajes, video y guardado |
+| `motor.js` | Operaciones de imagen, relleno de objetos y detección de zonas |
+| `filtros.js` | Herramientas de revelado y estilos |
+| `dibujo.js` | Escenas y personaje en SVG |
+| `ia/` | MediaPipe Tasks Vision 0.10.21 y modelo `selfie_multiclass_256x256` |
+| `fuentes/`, `marca/` | Sora e Inter, e icono |
+
+## Componentes de terceros
+
+- MediaPipe, de Google: licencia Apache 2.0.
+- Sora e Inter: SIL Open Font License 1.1.

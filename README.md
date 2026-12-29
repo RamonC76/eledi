@@ -28,6 +28,8 @@ El proyecto está en `android/`. Muestra esta misma app web, incluida dentro del
 
 - Abre fotos y videos con el selector del sistema, y convierte las fotos HEIC.
 - Cada subtítulo de video tiene su propio estilo: se mueve arrastrándolo y se cambia su letra, tamaño, color, fondo y efecto de entrada y salida.
+- Guarda los proyectos solos dentro del teléfono (`proyectos.js`, IndexedDB) para seguir editándolos después, renombrarlos o duplicarlos.
+- Añade una canción del teléfono al video, con volumen, punto de inicio y fundidos.
 - Guarda en `Pictures/Eledi` y `Movies/Eledi`, y puede compartir el resultado.
 - Empieza en una pantalla de inicio y agrupa las opciones en cinco categorías fijas: Ajustes, Filtros, Retocar, Zonas y Formato. No incluye el creador de personajes.
 - La foto queda siempre a la vista; las opciones no se desplazan en vertical en un teléfono en posición normal.
@@ -58,6 +60,7 @@ Los archivos web se copian solos al compilar: basta con editar los de la raíz.
 |---|---|
 | `index.html`, `estilo.css` | Interfaz y colores de marca |
 | `app.js` | Lógica de la app: foto, personajes, video y guardado |
+| `proyectos.js` | Proyectos guardados en el dispositivo |
 | `motor.js` | Operaciones de imagen, relleno de objetos y detección de zonas |
 | `filtros.js` | Herramientas de revelado y estilos |
 | `dibujo.js` | Escenas y personaje en SVG |

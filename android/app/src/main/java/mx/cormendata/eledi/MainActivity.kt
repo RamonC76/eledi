@@ -23,6 +23,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
@@ -60,6 +61,11 @@ class MainActivity : ComponentActivity() {
                 r?.onReceiveValue(f?.let { arrayOf(FileProvider.getUriForFile(this, "$packageName.archivos", it.first)) })
             }
         }
+    }
+
+    private val selectorAudio = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        respuesta?.onReceiveValue(uri?.let { arrayOf(it) })
+        respuesta = null
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -111,6 +117,7 @@ class MainActivity : ComponentActivity() {
                     respuesta?.onReceiveValue(null)
                     respuesta = callback
                     val tipos = params.acceptTypes.joinToString()
+                    if ("audio" in tipos) { selectorAudio.launch("audio/*"); return true }
                     selector.launch(PickVisualMediaRequest(when {
                         "video" !in tipos -> PickVisualMedia.ImageOnly
                         "image" !in tipos -> PickVisualMedia.VideoOnly

@@ -115,16 +115,17 @@ $('chuse').onclick=()=>run('Preparando',async()=>{await useCh();setTab('Zonas');
 /* ---------- video ---------- */
 const vid=$('vid'),V={src:'foto',url:null,file:null,segs:[],t:0,on:false,rec:null,photo:null};
 // Aspecto de los subtítulos. x, y: centro del bloque, de 0 a 1; s: tamaño en % del lado corto
-const SUBF={Moderna:'Sora',Titular:'Bebas Neue',Clásica:'Playfair Display',Manuscrita:'Pacifico',Máquina:'Courier Prime'},SUB0={f:'Moderna',c:'#ffffff',b:'Contorno',s:6.2,x:.5,y:1,i:'Ninguna',o:'Ninguna',d:.5};
+const SUBF={Moderna:'Sora',Titular:'Bebas Neue',Clásica:'Playfair Display',Manuscrita:'Pacifico',Máquina:'Courier Prime',Cómic:'Bangers',Marcador:'Permanent Marker','A mano':'Caveat',Redonda:'Fredoka',Cine:'Cinzel',Futurista:'Orbitron',Píxel:'Press Start 2P'},SUB0={f:'Moderna',c:'#ffffff',b:'Contorno',s:6.2,x:.5,y:1,i:'Ninguna',o:'Ninguna',d:.5};
 const ANIM=['Ninguna','Fundido','Deslizar','Lateral','Zoom','Rebote','Escribir'];
-let SUB={...SUB0},subBox=null;try{const s=JSON.parse(localStorage.getItem('eledi-subtitulos')||'{}');for(const k in SUB0)if(typeof s[k]===typeof SUB0[k])SUB[k]=s[k];if(!SUBF[SUB.f])SUB.f=SUB0.f}catch{}
-const subFont=()=>document.fonts.load(`700 40px "${SUBF[SUB.f]}"`,'aáñ¿').catch(()=>{});
+// SUB es siempre el estilo del subtítulo elegido (cues[sel]); sin subtítulos, el último usado
+let SUB={...SUB0},sel=-1;try{const s=JSON.parse(localStorage.getItem('eledi-subtitulos')||'{}');for(const k in SUB0)if(typeof s[k]===typeof SUB0[k])SUB[k]=s[k];if(!SUBF[SUB.f])SUB.f=SUB0.f}catch{}
+const subFont=()=>Promise.all([...new Set([SUB,...cues.map(c=>c.s)].map(s=>SUBF[s.f]))].map(f=>document.fonts.load(`700 40px "${f}"`,'aáñ¿').catch(()=>{})));
 // Cuánto se ve el subtítulo (k, de 0 a 1), con qué efecto (e) y hacia qué lado se mueve (s)
-function subAnim(c,t){const end=Math.min(c.b,len()),d=Math.min(SUB.d,(end-c.a)/2),x=t-c.a,y=end-t;if(!(d>0))return null;if(SUB.i!=='Ninguna'&&x<d)return{k:clampN(x/d,0,1),e:SUB.i,s:-1};if(SUB.o!=='Ninguna'&&y<d)return{k:clampN(y/d,0,1),e:SUB.o,s:1};return null}
-function drawSub(g,w,h,t,an){const z=Math.min(w,h)*SUB.s/100,lh=z*1.22,mx=w*.88,L=[];g.save();g.font=`700 ${z}px "${SUBF[SUB.f]}",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+function subAnim(c,t){const SUB=c.s,end=Math.min(c.b,len()),d=Math.min(SUB.d,(end-c.a)/2),x=t-c.a,y=end-t;if(!(d>0))return null;if(SUB.i!=='Ninguna'&&x<d)return{k:clampN(x/d,0,1),e:SUB.i,s:-1};if(SUB.o!=='Ninguna'&&y<d)return{k:clampN(y/d,0,1),e:SUB.o,s:1};return null}
+function drawSub(g,w,h,c,an){const SUB=c.s,t=c.t,z=Math.min(w,h)*SUB.s/100,lh=z*1.22,mx=w*.88,L=[];g.save();g.font=`700 ${z}px "${SUBF[SUB.f]}",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
   for(const p of t.split('\n')){let l='';for(const x of p.split(/\s+/)){if(l&&g.measureText(l+' '+x).width>mx){L.push(l);l=x}else l=l?l+' '+x:x}L.push(l)}
   const W=Math.min(mx,Math.max(...L.map(l=>g.measureText(l).width)))+z*.7,H=L.length*lh+z*.3,m=z*.35,cX=clampN(SUB.x*w,Math.min(w/2,W/2+m),Math.max(w/2,w-W/2-m)),cY=clampN(SUB.y*h,Math.min(h/2,H/2+m),Math.max(h/2,h-H/2-m)),q=hex(SUB.c),dk=q[0]*.3+q[1]*.59+q[2]*.11<110;
-  subBox={x:cX-W/2,y:cY-H/2,w:W,h:H,cX,cY};
+  const subBox=c.box={x:cX-W/2,y:cY-H/2,w:W,h:H,cX,cY};
   let left=Infinity;if(an){const{k,e,s}=an,q=1-(1-k)**3;if(e==='Escribir'){left=Math.round(k*L.join('').length);if(!left){g.restore();return}}else g.globalAlpha=e==='Rebote'?Math.min(1,k*3):e==='Lateral'?Math.min(1,k*2):q;
     if(e==='Deslizar')g.translate(0,(1-q)*z*1.8);if(e==='Lateral')g.translate((1-q)*s*w*.5,0);
     if(e==='Zoom'||e==='Rebote'){const v=Math.max(.01,e==='Zoom'?.4+.6*q:1+2.7*(k-1)**3+1.7*(k-1)**2);g.translate(cX,cY);g.scale(v,v);g.translate(-cX,-cY)}}
@@ -145,7 +146,7 @@ function frame(t){const[w,h]=$('vfmt').value.split('x').map(Number);if(out.width
       if(f==='lluvia'){g.strokeStyle='#dcecff88';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(x-4,y+24+c*20);g.stroke()}
       else if(f==='confeti'){g.save();g.translate(x,y);g.rotate(t*4*c+q*6);g.fillStyle=[CORAL,'#ffd35c','#2a9db5','#fff'][q*4|0];g.fillRect(-r,-r/2,r*2.4,r*1.3);g.restore()}
       else{g.fillStyle=f==='polvo'?`rgba(255,235,190,${.25+q*.5})`:`rgba(255,255,255,${.5+q*.5})`;g.beginPath();g.arc(x,y,r,0,7);g.fill()}}}
-  const c=cues.find(c=>t>=c.a&&t<c.b&&c.t.trim());subBox=null;if(V.pv)drawSub(g,w,h,V.pv.c.t,subAnim(V.pv.c,V.pv.t));else if(c)drawSub(g,w,h,c.t,V.on||V.rec?subAnim(c,t):null);UI.sub?.();
+  for(const c of cues){c.box=null;if(c===V.pv?.c)drawSub(g,w,h,c,subAnim(c,V.pv.t));else if(t>=c.a&&t<c.b&&c.t.trim())drawSub(g,w,h,c,V.on||V.rec?subAnim(c,t):null)}UI.sub?.();
   $('seek').value=t;$('tm').textContent=t.toFixed(1).replace('.',',')+' s';
   if(V.rec)$('prog').value=done(t)/kept()}
 function timeline(){const l=len()||1;$('seek').max=l;$('segs').innerHTML=segs().map(s=>`<i style="left:${s[0]/l*100}%;width:${(s[1]-s[0])/l*100}%"></i>`).join('');$('info').textContent=`${V.src==='video'?'Video':'Foto animada'}: ${kept().toFixed(1).replace('.',',')} s`}
@@ -184,8 +185,10 @@ $('drop').onclick=()=>{const r=rng();if(r){V.segs=minus(V.segs,r);timeline()}};$
 $('sil').onclick=()=>run('Buscando silencios',async()=>{let b;try{b=await actxOn().decodeAudioData(await V.file.arrayBuffer())}catch{throw new Error('Este video no tiene audio legible.')}
   const d=b.getChannelData(0),n=b.sampleRate*.05|0,e=[];for(let i=0;i+n<=d.length;i+=n){let s=0;for(let j=i;j<i+n;j+=4)s+=d[j]*d[j];e.push(Math.sqrt(s/(n/4)))}
   const pk=[...e].sort((a,b)=>a-b)[e.length*.95|0]||0;if(pk<.002)throw new Error('El audio está en silencio de principio a fin.');let st=-1,c=0;for(let i=0;i<=e.length;i++){if(i<e.length&&e[i]<pk*.08){if(st<0)st=i}else{if(st>=0&&i-st>12){V.segs=minus(V.segs,[st*.05+.12,i*.05-.12]);c++}st=-1}}timeline();return c?`${c===1?'Un silencio cortado':c+' silencios cortados'}.`:'No hay silencios de más de medio segundo.'});
-function drawCues(){const w=$('cues');w.textContent='';cues.forEach((c,i)=>{const d=document.createElement('div');d.className='cue';const f=(t,k,l,cl)=>{const e=document.createElement('input');e.type=t;e.value=c[k];e.id=`cue-${i}-${k}`;e.setAttribute('aria-label',l);if(cl)e.className=cl;else{e.step=.1;e.min=0}e.onfocus=()=>{[...w.children].forEach(q=>q.classList.toggle('act',q===d));if(!NAT)return;if(!V.on&&(V.t<c.a||V.t>=c.b))seekTo(c.a+.01)};e.oninput=()=>{c[k]=t==='number'?+e.value:e.value;show()};d.append(e)};f('text','t','Texto del subtítulo','t');f('number','a','Empieza, en segundos');f('number','b','Termina, en segundos');const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Eliminar subtítulo');x.onclick=()=>{cues.splice(i,1);drawCues();show()};d.append(x);w.append(d)})}drawCues();
-$('cueadd').onclick=()=>{const a=Math.round(V.t*10)/10;cues.push({a,b:Math.round((a+2.5)*10)/10,t:'Nuevo subtítulo'});drawCues();show();$(`cue-${cues.length-1}-t`).select()};
+function drawCues(){const w=$('cues');cues.forEach(c=>c.s||={...SUB});if(sel>=cues.length)sel=cues.length-1;if(cues[sel])SUB=cues[sel].s;w.textContent='';cues.forEach((c,i)=>{const d=document.createElement('div');d.className='cue'+(i===sel?' act':'');const f=(t,k,l,cl)=>{const e=document.createElement('input');e.type=t;e.value=c[k];e.id=`cue-${i}-${k}`;e.setAttribute('aria-label',l);if(cl)e.className=cl;else{e.step=.1;e.min=0}e.onfocus=()=>{sel=i;SUB=c.s;[...w.children].forEach(q=>q.classList.toggle('act',q===d));if(!NAT)return;UI.sel?.();if(!V.on&&(V.t<c.a||V.t>=c.b))seekTo(c.a+.01)};e.oninput=()=>{c[k]=t==='number'?+e.value:e.value;show()};d.append(e)};f('text','t','Texto del subtítulo','t');f('number','a','Empieza, en segundos');f('number','b','Termina, en segundos');const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Eliminar subtítulo');x.onclick=()=>{cues.splice(i,1);if(sel>i)sel--;drawCues();UI.sel?.();show()};d.append(x);w.append(d)})}drawCues();
+$('cueadd').onclick=()=>{const a=Math.round(V.t*10)/10;const b=Math.round((a+2.5)*10)/10,s={...SUB},same=cues.filter(c=>c.a<b&&c.b>a),free=y=>!same.some(c=>Math.abs(c.s.y-y)<.2);
+  // Si coincide con otro en el tiempo, empieza en un lugar libre
+  if(!free(s.y))s.y=[1,0,.5].find(free)??s.y;cues.push({a,b,t:'Nuevo subtítulo',s});sel=cues.length-1;drawCues();show();$(`cue-${cues.length-1}-t`).select()};
 let result=null;
 $('exp').onclick=async()=>{if(V.rec)return stop();if(!window.MediaRecorder||!out.captureStream)return say('Este navegador no puede exportar video.');if(V.src==='video'&&!V.segs.length)return say('No queda ningún tramo.');stop();await subFont();
   try{const st=out.captureStream(30);if(V.src==='video'){await audio();adest.stream.getAudioTracks().forEach(t=>st.addTrack(t));V.t=V.segs[0][0];await new Promise(r=>{vid.addEventListener('seeked',r,{once:true});vid.currentTime=V.t+.001;setTimeout(r,1500)})}else V.t=0;
@@ -380,24 +383,30 @@ if(NAT){
   const vm=document.querySelector('.mode[data-m=video]'),VP={mover:el('section','pg',$('imgopt'),$('vidopt')),tamano:el('section','pg',lab('vfmt')),efectos:el('section','pg',lab('vfil'),lab('vfx')),textos:el('section','pg'),exportar:el('section','pg',$('exp'),$('prog'),el('p','n','Tarda lo mismo que dura el video. No cierres la app mientras se exporta.'),$('res'))};
   const vnav=bar(VC,k=>UI.vpage(k),'vnav'),vb=el('div','box');for(const k in VP)vb.append(VP[k]);vm.append(vb,vnav);
   // Subtítulos: textos por un lado, aspecto y posición por otro
-  const keep=()=>{try{localStorage.setItem('eledi-subtitulos',JSON.stringify(SUB))}catch{}},redo=()=>{keep();ssync();if(!V.on)show()};
+  const keep=()=>{try{localStorage.setItem('eledi-subtitulos',JSON.stringify(SUB))}catch{}},redo=()=>{keep();ssync();if(!V.on)show()},active=c=>c&&c.t.trim()&&V.t>=c.a&&V.t<c.b;
   const opts=(ks,k,f)=>{const d=el('div','chips');for(const n of ks){const b=btn(n,async()=>{SUB[k]=n;if(k==='f')await subFont();redo();if(k==='i'||k==='o')demo(k)});b.dataset.v=n;f?.(b,n);d.append(b)}return d};
   const sf=opts(Object.keys(SUBF),'f',(b,n)=>b.style.fontFamily=`"${SUBF[n]}"`);sf.classList.add('fonts');const sb=opts(['Contorno','Caja','Sombra','Sin fondo'],'b');
   const inp=(t,ty,k,x={})=>{const i=el('input');i.type=ty;Object.assign(i,x);i.id='sub-'+k;i.oninput=()=>{SUB[k]=ty==='range'?+i.value:i.value;redo()};return el('label','',t,i)},ss=inp('Tamaño','range','s',{min:3,max:16,step:.2}),sc=inp('Color','color','c');
   const at=(t,y)=>btn(t,()=>{SUB.x=.5;SUB.y=y;redo()}),ssync=()=>{for(const[d,k]of[[sf,'f'],[sb,'b'],[si,'i'],[so,'o']])[...d.children].forEach(b=>{b.classList.toggle('on',b.dataset.v===SUB[k]);b.setAttribute('aria-pressed',b.dataset.v===SUB[k])});ss.lastChild.value=SUB.s;sc.lastChild.value=SUB.c;sdur.lastChild.value=SUB.d};
-  const tp={texto:el('div','',$('cueadd'),$('cues')),letra:el('div','',sf,sb,el('div','subrow',ss,sc)),lugar:el('div','',el('p','n','Arrastra el subtítulo sobre la imagen o elige un lugar. Se aplica a todos.'),el('div','three',at('Arriba',0),at('Centro',.5),at('Abajo',1)))};
+  const tp={texto:el('div','',$('cueadd'),$('cues')),letra:sf,estilo:el('div','',sb,el('div','subrow',ss,sc)),lugar:el('div','',el('p','n','Arrastra el subtítulo sobre la imagen o elige un lugar.'),el('div','three',at('Arriba',0),at('Centro',.5),at('Abajo',1)))};
   // Muestra el efecto sobre la imagen en pausa
-  let dn=0;const demo=k=>{const c=cues.find(c=>c.t.trim()&&V.t>=c.a&&V.t<c.b)||cues.find(c=>c.t.trim());if(!c||V.on||V.rec||SUB[k]==='Ninguna')return;const n=++dn,end=Math.min(c.b,len()),z=performance.now(),from=k==='i'?c.a:Math.max(c.a,end-SUB.d-.3),dur=SUB.d+(k==='i'?.4:.3);
+  let dn=0;const demo=k=>{const c=cues[sel];if(!c?.t.trim()||V.on||V.rec||SUB[k]==='Ninguna')return;const n=++dn,end=Math.min(c.b,len()),z=performance.now(),from=k==='i'?c.a:Math.max(c.a,end-SUB.d-.3),dur=SUB.d+(k==='i'?.4:.3);
     const f=()=>{if(n!==dn)return;const t=(performance.now()-z)/1000;if(t>dur+(k==='o'?.35:0)||V.on||V.rec||mode!=='video'){V.pv=null;if(!V.on)show();return}V.pv={c,t:Math.min(from+t,k==='i'?c.a+SUB.d+.001:end)};show();requestAnimationFrame(f)};f()};
   const si=opts(ANIM,'i'),so=opts(ANIM,'o');so.hidden=true;let io='i';const sio=seg({i:'Al aparecer',o:'Al desaparecer'},'i',k=>{io=k;si.hidden=k!=='i';so.hidden=k!=='o';[...sio.children].forEach(b=>b.classList.toggle('on',b.dataset.s===k));demo(k)}),sdur=inp('Duración','range','d',{min:.2,max:1.5,step:.1});sdur.lastChild.onchange=()=>demo(io);
   tp.anima=el('div','',sio,si,so,sdur);
-  let sty=false;const tstep=k=>{for(const q in tp)tp[q].hidden=q!==k;[...ts.children].forEach(b=>b.classList.toggle('on',b.dataset.s===k));sty=k!=='texto';say('');if(sty&&!V.on&&!V.rec){const c=cues.find(c=>c.t.trim());if(!c)say('Primero añade un subtítulo en Textos.');else if(!cues.some(c=>c.t.trim()&&V.t>=c.a&&V.t<c.b))seekTo(c.a+.01)}if(mode==='video')show()},ts=seg({texto:'Textos',letra:'Letra',lugar:'Posición',anima:'Animación'},'texto',k=>tstep(k));
-  VP.textos.append(ts,tp.texto,tp.letra,tp.lugar,tp.anima);tstep('texto');ssync();
-  let sd=null;const live=()=>mode==='video'&&!VP.textos.hidden&&!V.on&&!V.rec&&subBox;
-  UI.sub=()=>{const g=cx(ov),w=ov.width,h=ov.height;g.clearRect(0,0,w,h);const on=live()&&sty&&!V.pv;$('stage').classList.toggle('draw',mode==='video'?!!live():drawing());if(!on&&!sd||!subBox)return;const u=w/Math.max(1,$('wrap').clientWidth);
+  // Elegir qué subtítulo se cambia, y copiar lo de este panel a los demás
+  const KEYS={letra:['f'],estilo:['b','s','c'],lugar:['x','y'],anima:['i','o','d']};let pane='texto';
+  const arrow=(d,n,l)=>{const b=btn('',()=>choose((sel+n+cues.length)%cues.length));b.append(ico(d));b.setAttribute('aria-label',l);return b},which=el('span',''),
+    all=btn('Copiar a todos',()=>{for(const c of cues)for(const k of KEYS[pane])c.s[k]=SUB[k];redo();say('Copiado a todos los subtítulos.')}),pickr=el('div','pickr',arrow('M15 5l-7 7 7 7',-1,'Subtítulo anterior'),which,arrow('M9 5l7 7-7 7',1,'Subtítulo siguiente'),all);
+  const choose=i=>{sel=i;SUB=cues[i].s;V.pv=null;dn++;if(!V.on&&!V.rec&&!active(cues[i]))seekTo(cues[i].a+.01);UI.sel();if(!V.on)show()};
+  UI.sel=()=>{which.textContent=cues[sel]?`${sel+1} de ${cues.length}: ${cues[sel].t}`:'';pickr.hidden=pane==='texto'||cues.length<2;[...$('cues').children].forEach((d,i)=>d.classList.toggle('act',i===sel));ssync()};
+  let sty=false;const tstep=k=>{for(const q in tp)tp[q].hidden=q!==k;[...ts.children].forEach(b=>b.classList.toggle('on',b.dataset.s===k));sty=k!=='texto';pane=k;say('');if(sty){if(!cues.length)say('Primero añade un subtítulo en Textos.');else{const i=active(cues[sel])?sel:cues.findIndex(active);choose(i<0?Math.max(0,sel):i)}}UI.sel();if(mode==='video')show()},ts=seg({texto:'Textos',letra:'Letra',estilo:'Estilo',lugar:'Lugar',anima:'Efecto'},'texto',k=>tstep(k));
+  VP.textos.append(ts,pickr,tp.texto,tp.letra,tp.estilo,tp.lugar,tp.anima);tstep('texto');ssync();
+  let sd=null;const live=()=>mode==='video'&&!VP.textos.hidden&&!V.on&&!V.rec&&cues.some(c=>c.box);
+  UI.sub=()=>{const g=cx(ov),w=ov.width,h=ov.height,subBox=cues[sel]?.box;g.clearRect(0,0,w,h);const on=live()&&sty&&!V.pv;$('stage').classList.toggle('draw',mode==='video'?!!live():drawing());if(!on&&!sd||!subBox)return;const u=w/Math.max(1,$('wrap').clientWidth);
     if(sd?.mid){g.strokeStyle=CORAL;g.lineWidth=2*u;g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.stroke()}
     g.lineWidth=3*u;g.strokeStyle='#000a';g.strokeRect(subBox.x,subBox.y,subBox.w,subBox.h);g.lineWidth=2*u;g.strokeStyle='#00d9c0';g.setLineDash([7*u,5*u]);g.strokeRect(subBox.x,subBox.y,subBox.w,subBox.h);g.setLineDash([])};
-  UI.subDown=e=>{if(mode!=='video')return false;dn++;V.pv=null;if(!live()||busy||e.button)return true;const p=pos(e),b=subBox,u=ov.width/$('wrap').clientWidth*24;if(!sty&&(p[0]<b.x-u||p[0]>b.x+b.w+u||p[1]<b.y-u||p[1]>b.y+b.h+u))return true;ov.setPointerCapture(e.pointerId);sd={p,x:b.cX,y:b.cY};return true};
+  UI.subDown=e=>{if(mode!=='video')return false;dn++;V.pv=null;if(!live()||busy||e.button)return true;const p=pos(e),hit=u=>cues.findLastIndex(({box:b})=>b&&p[0]>=b.x-u&&p[0]<=b.x+b.w+u&&p[1]>=b.y-u&&p[1]<=b.y+b.h+u);let i=hit(0);if(i<0)i=hit(ov.width/$('wrap').clientWidth*24);if(i<0&&!sty)return true;if(i>=0&&i!==sel)choose(i);const b=cues[sel]?.box;if(!b)return true;ov.setPointerCapture(e.pointerId);sd={p,x:b.cX,y:b.cY};return true};
   UI.subMove=e=>{if(mode!=='video')return false;if(sd){const p=pos(e),x=(sd.x+p[0]-sd.p[0])/ov.width;sd.mid=Math.abs(x-.5)<.025;SUB.x=sd.mid?.5:clampN(x,0,1);SUB.y=clampN((sd.y+p[1]-sd.p[1])/ov.height,0,1);show()}return true};
   UI.subUp=()=>{if(mode!=='video')return false;if(sd){sd=null;keep();show()}return true};subFont().then(()=>show());
   UI.vpage=k=>{for(const q in VP)VP[q].hidden=q!==k;[...vnav.children].forEach(b=>{b.classList.toggle('on',b.dataset.c===k);b.setAttribute('aria-pressed',b.dataset.c===k)});if(mode==='video')show()};

@@ -1,11 +1,26 @@
+== fontsource-bangers-6.0.1
+Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers)
+
 == fontsource-bebas-neue-6.0.0
 Copyright © 2010 by Dharma Type.
+
+== fontsource-caveat-6.0.1
+Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+
+== fontsource-cinzel-6.0.0
+Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
 
 == fontsource-courier-prime-6.0.0
 Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime).
 
+== fontsource-fredoka-6.0.0
+Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
+
 == fontsource-inter-6.0.1
 Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+
+== fontsource-orbitron-6.0.0
+Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron), with Reserved Font Name: "Orbitron"
 
 == fontsource-pacifico-6.0.1
 Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)
@@ -13,8 +28,14 @@ Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Paci
 == fontsource-playfair-display-6.0.1
 Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display"
 
+== fontsource-press-start-2p-6.0.0
+Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
+
 == fontsource-sora-6.0.1
 Copyright 2019 The Sora Project Authors (https://github.com/sora-xor/sora-font)
+
+== permanent-marker
+Copyright 2010 Font Diner, Inc. Licencia Apache 2.0: ver LICENCIA-APACHE-2.0.txt en la raíz.
 
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

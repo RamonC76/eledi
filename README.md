@@ -61,6 +61,7 @@ Los archivos web se copian solos al compilar: basta con editar los de la raíz.
 | `index.html`, `estilo.css` | Interfaz y colores de marca |
 | `app.js` | Lógica de la app: foto, personajes, video y guardado |
 | `proyectos.js` | Proyectos guardados en el dispositivo |
+| `contenedor.js` | Rehace la cabecera del video exportado para que dure lo que debe |
 | `motor.js` | Operaciones de imagen, relleno de objetos y detección de zonas |
 | `filtros.js` | Herramientas de revelado y estilos |
 | `dibujo.js` | Escenas y personaje en SVG |

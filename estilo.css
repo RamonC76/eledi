@@ -1,3 +1,7 @@
+@font-face{font-family:'Bebas Neue';font-weight:400 900;font-display:swap;src:url(fuentes/bebas_neue.woff2) format('woff2')}
+@font-face{font-family:'Playfair Display';font-weight:400 900;font-display:swap;src:url(fuentes/playfair_bold.woff2) format('woff2')}
+@font-face{font-family:'Pacifico';font-weight:400 900;font-display:swap;src:url(fuentes/pacifico.woff2) format('woff2')}
+@font-face{font-family:'Courier Prime';font-weight:400 900;font-display:swap;src:url(fuentes/courier_prime_bold.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fuentes/inter_regular.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fuentes/inter_medium.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fuentes/inter_semibold.woff2) format('woff2')}
@@ -82,3 +86,5 @@ progress{width:100%;accent-color:var(--act)}#rv{width:100%;margin-top:10px;backg
 .nat #tpanel:not([hidden])~*{display:none}.nat #tctl{overflow:visible}.nat #tctl .row{gap:6px;margin-block:4px}.nat #tctl .row button{flex:1 0 auto;min-height:44px;padding:4px 2px;font-size:13px;line-height:1.15}.nat #tctl label:not(.sl){display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;margin-block:4px}
 .nat #curve{width:min(180px,20vh);margin:4px auto}.nat .ok{padding-block:8px;margin-top:2px}.nat .n{margin:2px 0}.nat #rv{max-height:24vh}.nat #home{padding-bottom:28px}
 @media(orientation:landscape){.nat main{flex-direction:row}.nat #panel{width:380px;max-height:none;border-left:1px solid var(--line)}.nat .box{height:auto;flex:1}.nat #tpanel{flex:1}}
+.nat .fonts{grid-template-columns:repeat(3,minmax(0,1fr))}.nat .fonts button{font-size:17px}.subrow{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}.subrow input[type=color]{width:64px;margin:0}.nat .subrow label:last-child{display:flex;align-items:center;gap:8px}
+#msg{pointer-events:none;user-select:none;-webkit-user-select:none}.nat #stage{user-select:none;-webkit-user-select:none}

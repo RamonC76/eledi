@@ -27,7 +27,7 @@ Las funciones "Pídelo con palabras" e "Ilustración desde texto" solo aparecen 
 El proyecto está en `android/`. Muestra esta misma app web, incluida dentro del APK, y funciona sin conexión: no pide permiso de internet. Requiere Android 10 o posterior.
 
 - Abre fotos y videos con el selector del sistema, y convierte las fotos HEIC.
-- Los subtítulos de video se mueven arrastrándolos y se cambia su letra, tamaño, color y fondo.
+- Los subtítulos de video se mueven arrastrándolos y se cambia su letra, tamaño, color, fondo y efecto de entrada y salida.
 - Guarda en `Pictures/Eledi` y `Movies/Eledi`, y puede compartir el resultado.
 - Empieza en una pantalla de inicio y agrupa las opciones en cinco categorías fijas: Ajustes, Filtros, Retocar, Zonas y Formato. No incluye el creador de personajes.
 - La foto queda siempre a la vista; las opciones no se desplazan en vertical en un teléfono en posición normal.
